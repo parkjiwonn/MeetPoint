@@ -3,7 +3,7 @@
 import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronLeft, Copy, MoreVertical } from "lucide-react";
+import { CalendarDays, ChevronLeft, Copy, Link2, MoreVertical } from "lucide-react";
 import { Button } from "@meet-point/ui";
 import { api } from "../../../lib/api";
 import type { AuthResponse, Room } from "@meet-point/shared";
@@ -30,7 +30,7 @@ export default function RoomPage({
   const [room, setRoom] = useState<Room | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"code" | "link" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -60,8 +60,15 @@ export default function RoomPage({
   const handleCopyCode = () => {
     if (!room) return;
     navigator.clipboard.writeText(room.inviteCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopied("code");
+    setTimeout(() => setCopied(null), 2000);
+  };
+
+  const handleCopyLink = () => {
+    if (!room) return;
+    navigator.clipboard.writeText(`${window.location.origin}/join/${room.inviteCode}`);
+    setCopied("link");
+    setTimeout(() => setCopied(null), 2000);
   };
 
   const handleDelete = async () => {
@@ -154,24 +161,35 @@ export default function RoomPage({
             <span>{formatScheduledAt(room.scheduledAt)}</span>
           </div>
 
-          {/* 초대 코드 */}
-          <button
-            onClick={handleCopyCode}
-            className="mt-md flex items-center gap-xs rounded-lg border border-border bg-muted px-md py-sm text-sm w-full justify-between"
-          >
-            <span className="text-muted-foreground">초대 코드</span>
-            <div className="flex items-center gap-xs">
-              <span className="font-mono font-semibold tracking-widest">
-                {room.inviteCode}
-              </span>
-              <Copy className="size-3.5 text-muted-foreground" />
-            </div>
-          </button>
-          {copied && (
-            <p className="mt-xs text-xs text-primary text-right">
-              복사되었습니다
-            </p>
-          )}
+          {/* 초대 */}
+          <div className="mt-md flex flex-col gap-xs">
+            <button
+              onClick={handleCopyCode}
+              className="flex items-center gap-xs rounded-lg border border-border bg-muted px-md py-sm text-sm w-full justify-between"
+            >
+              <span className="text-muted-foreground">초대 코드</span>
+              <div className="flex items-center gap-xs">
+                <span className="font-mono font-semibold tracking-widest">
+                  {room.inviteCode}
+                </span>
+                <Copy className="size-3.5 text-muted-foreground" />
+              </div>
+            </button>
+            {copied === "code" && (
+              <p className="text-xs text-primary text-right">코드가 복사되었습니다</p>
+            )}
+
+            <button
+              onClick={handleCopyLink}
+              className="flex items-center gap-xs rounded-lg border border-border bg-muted px-md py-sm text-sm w-full justify-between"
+            >
+              <span className="text-muted-foreground">초대 링크</span>
+              <Link2 className="size-3.5 text-muted-foreground" />
+            </button>
+            {copied === "link" && (
+              <p className="text-xs text-primary text-right">링크가 복사되었습니다</p>
+            )}
+          </div>
         </div>
 
         {/* 채팅 영역 (2단계에서 구현) */}
