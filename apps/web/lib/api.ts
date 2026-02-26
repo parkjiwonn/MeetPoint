@@ -66,5 +66,7 @@ export async function api<T>(
     throw new Error(error.message ?? "요청에 실패했습니다");
   }
 
+  if (res.status === 204) return undefined as T;
+
   return res.json() as Promise<T>;
 }

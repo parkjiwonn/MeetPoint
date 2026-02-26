@@ -112,17 +112,19 @@ export default function SignupPage() {
               required
               minLength={8}
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             >
               {showPassword ? (
                 <EyeOff className="size-4" />
               ) : (
                 <Eye className="size-4" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
