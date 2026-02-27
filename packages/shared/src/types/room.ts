@@ -1,10 +1,20 @@
-import type { Location } from "./location";
-import type { Participant } from "./participant";
-
 export interface Room {
   id: string;
   name: string;
-  participants: Participant[];
-  midpoint?: Location;
-  createdAt: Date;
+  scheduledAt: string;
+  location: string | null;
+  inviteCode: string;
+  creatorId: string;
+  createdAt: string;
+}
+
+export interface CreateRoomRequest {
+  name: string;
+  scheduledAt: string;
+  location?: string;
+}
+
+export interface UpdateRoomRequest {
+  name: string;
+  scheduledAt: string;
 }
